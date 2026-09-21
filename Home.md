@@ -1,1 +1,16 @@
-Welcome to the helpdesk-platform wiki!
+# Helpdesk Platform
+
+Kotlin Multiplatform (KMP) проект — Web-приложение (JS + Wasm) на Compose Multiplatform.
+
+- **UI:** Compose Multiplatform
+- **DI:** Koin
+- **Навигация:** Navigation3
+- **Целевая платформа:** Web (JS + Wasm)
+
+## Быстрый старт
+
+- [Быстрый старт](Быстрый-старт) — запуск, тесты, линтер
+- [Архитектура](Архитектура) — модули, паттерны, структура
+- [Добавление фичи](Добавление-фичи) — пошаговая инструкция
+- [CI/CD](CI-CD) — пайплайн, проверки
+- [Конвенции](Конвенции) — стиль кода, коммиты, PR
