@@ -18,4 +18,8 @@ PR → `develop`: `detekt` + `allTests`
 
 # Тесты Wasm
 ./gradlew :shared:wasmJsTest
+
+# Покрытие тестами
+./gradlew koverXmlReportsAll
+./gradlew generateCoverageBadge
 ```
