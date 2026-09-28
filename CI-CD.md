@@ -32,3 +32,7 @@ cd dist && zip -r ../app.zip . -x '*.DS_Store' && cd ..
 # Бутстрап-версия (деплой на GitHub Pages)
 ./gradlew :webShell:jsBrowserDevelopmentExecutableDistribution
 ```
+
+## Линтер detekt
+
+> ⚠️ Не забудь объединить конфигурацию встроенного в IDE плагин detekt с `detekt.yml`. Иначе IDE будет показывать предупреждения, которых не будет при запуске `./gradlew detekt` — и наоборот, проблемы, найденные линтером в CI, не будут видны в IDE.
