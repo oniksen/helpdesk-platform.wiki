@@ -24,14 +24,16 @@ PR → `develop`: `detekt` + `allTests`
 ./gradlew generateCoverageBadge
 
 # Билд webApp (создаёт каталог dist)
-./gradlew :webApp:jsBrowserDevelopmentExecutableDistribution
+./gradlew build-web-app
 
 # Архив для динамической подгрузки на helpdesk
 cd dist && zip -r ../app.zip . -x '*.DS_Store' && cd ..
 
-# Бутстрап-версия (деплой на GitHub Pages)
-./gradlew :webShell:jsBrowserDevelopmentExecutableDistribution
+# Бутстрап-оболочка с авторизацией и проверкой версии (деплой на GitHub Pages)
+./gradlew build-web-shell
 ```
+
+`build-web-app` и `build-web-shell` — короткие алиасы в корне проекте, разворачиваются в `:webApp:jsBrowserDevelopmentExecutableDistribution` и `:webShell:jsBrowserDevelopmentExecutableDistribution` соответственно.
 
 ## Линтер detekt
 
