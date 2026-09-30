@@ -29,7 +29,7 @@ PR → `develop`: `detekt` + `allTests`
 # Архив для динамической подгрузки на helpdesk
 cd dist && zip -r ../app.zip . -x '*.DS_Store' && cd ..
 
-# Бутстрап-оболочка с авторизацией и проверкой версии (деплой на GitHub Pages)
+# Бутстрап-оболочка с авторизацией и проверкой версии (деплой на Helpdesk платформу)
 ./gradlew build-web-shell
 ```
 
