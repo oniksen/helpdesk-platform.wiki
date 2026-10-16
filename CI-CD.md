@@ -2,10 +2,11 @@
 
 ## Пайплайн
 
-- **Ветка:** PR → `develop`
-- **Проверки:** `detekt` + `allTests`
+- **Ветка:** PR → `main`
+- **Проверки:** `./gradlew --warning-mode=fail help` (устаревшие опции Gradle) → `detekt` → `allTests` → сборка JS-дистрибутивов `:webApp` и `:webShell` с выгрузкой артефактов
 - **JDK:** 21
 - **Gradle:** configuration cache
+- **Кэш:** для PR кэш Gradle пишется только в read-only режиме — запись происходит при push; `cleanup-caches.yml` раз в сутки удаляет записи кэша старше 14 дней
 
 ---
 
@@ -17,9 +18,6 @@
 
 # Все тесты
 ./gradlew allTests
-
-# Тесты Wasm
-./gradlew :shared:wasmJsTest
 
 # Покрытие тестами
 ./gradlew koverXmlReportsAll
@@ -45,7 +43,7 @@
 
 > **Важно:** поднимать версию нужно **до** сборки, иначе на сервер уедет сборка с прежней версией и обновление не сработает.
 
-Версия задаётся константами в корневом `build.gradle.kts`. Правила расчёта версии (в том числе перевод `buildIteration` в техническую версию) описаны в проекте на GitHub — [README](https://github.com/oniksen/helpdesk-platform#readme); сами константы и формула расчёта — в `build.gradle.kts` в корне репозитория.
+Версия задаётся константами в корневом `build.gradle.kts`. Правила расчёта версии (в том числе перевод `buildIteration` в техническую версию) описаны в проекте репозитория — формула и константы находятся в `build.gradle.kts` в корне репозитория.
 
 ### Шаг 1. Сборка
 
