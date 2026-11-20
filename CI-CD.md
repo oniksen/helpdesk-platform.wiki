@@ -2,11 +2,54 @@
 
 ## Пайплайн
 
-- **Ветка:** PR → `main`
-- **Проверки:** `./gradlew --warning-mode=fail help` (устаревшие опции Gradle) → `detekt` → `allTests` → сборка JS-дистрибутивов `:webApp` и `:webShell` с выгрузкой артефактов
+| Workflow | Триггер | Что делает |
+|----------|---------|------------|
+| `_checks.yml` | вызов из других workflow | `./gradlew --warning-mode=fail help` → `detekt` → `allTests` |
+| `checks.yml` | PR и push в `develop` | вызывает `_checks.yml` |
+| `pr-main.yml` | PR в `main` | проверки, затем сборки web и JVM (Windows, macOS) |
+| `release.yml` | push в `main`, ручной запуск | тэги, черновики релизов, загрузка ассетов |
+| `cleanup-caches.yml` | расписание | удаляет кэши старше 14 дней |
+
 - **JDK:** 21
 - **Gradle:** configuration cache
-- **Кэш:** для PR кэш Gradle пишется только в read-only режиме — запись происходит при push; `cleanup-caches.yml` раз в сутки удаляет записи кэша старше 14 дней
+- **Сборки:** только после зелёных проверок и только для PR в `main`
+- **Артефакты PR в `main`:** хранятся 90 дней; для alpha/beta это единственный источник сборки к выкладке
+- **Кэш:** на PR включён `cache-read-only`; запись кэша идёт на push в `develop`/`main`
+
+---
+
+## Единая папка сборки
+
+Все результаты складываются в `dist/` в корне проекта:
+
+```
+dist/
+├── web/          # дистрибутив webApp
+├── web-shell/    # гейт (webShell)
+├── jvm/<os>/     # образ JVM-приложения текущей ОС
+├── packages/     # zip, готовые к выгрузке на сервер
+└── metadata/     # versions.json, *.metadata.json, SHA256SUMS-*.txt
+```
+
+`*.metadata.json` содержит версию, канал, размер, SHA-256 и путь на сервере — готовый
+фрагмент для `update-manifest-v4.json`.
+
+---
+
+## Тэги и релизы
+
+Версии платформ независимы, поэтому тэг и релиз создаются на компонент:
+`web-v0.3.0-alpha.6`, `jvm-v0.1.0-alpha.1`.
+
+| Стадия | Тэг | Релиз | Latest |
+|--------|-----|-------|--------|
+| `alpha`, `beta` | да, аннотированный | нет | — |
+| `rc` | да | черновик, `prerelease` | нет |
+| `release` | да | черновик, публикуется вручную | да |
+
+- Тэг создаётся только для компонента, у которого изменилась версия.
+- Изменились оба компонента — появится два независимых тэга и два релиза.
+- Релиз остаётся черновиком, пока сборки не выложены на сервер и не обновлён манифест.
 
 ---
 
@@ -51,8 +94,10 @@
 
 | Команда | Артефакт |
 |---------|----------|
-| `./gradlew build-web-app` | приложение → `dist/` |
-| `./gradlew build-web-shell` | бутстрап-оболочка → `dist-shell/` (ссылки в `index.html` уже содержат версию) |
+| `./gradlew build-web-app` | приложение → `dist/web/` |
+| `./gradlew build-web-shell` | бутстрап-оболочка → `dist/web-shell/` (ссылки в `index.html` уже содержат версию) |
+| `./gradlew packageWebApp packageWebShell` | готовые zip-архивы → `dist/packages/` |
+| `./gradlew writeWebAppMetadata writeWebShellMetadata` | версия, размер, SHA-256 и путь на сервере → `dist/metadata/` |
 
 ### Шаг 2. Открыть страницу публикации
 
@@ -73,7 +118,7 @@ https://helpdesk.lpmti.ru/helpdesk-app/v2/actions/flush-update.php
 с длительным кэшированием. Поэтому версия подставляется прямо в ссылки `index.html`,
 а не в имя файла.
 
-`./gradlew build-web-shell` автоматически проставляет версию в `dist-shell/index.html`:
+`./gradlew build-web-shell` автоматически проставляет версию в `dist/web-shell/index.html`:
 
 - `webShell.js?v=<hash>` и `styles.css?v=<hash>`;
 - `<hash>` — первые 12 hex-символов SHA-256 от содержимого `webShell.js` и `styles.css`;
@@ -82,7 +127,7 @@ https://helpdesk.lpmti.ru/helpdesk-app/v2/actions/flush-update.php
 - содержимое основного приложения (`webApp`) на версию гейта не влияет — у приложения
   своя версия в пути `/channels/<channel>/<version>/`.
 
-Проверка перед выгрузкой: в `dist-shell/index.html` ссылки должны содержать `?v=`.
+Проверка перед выгрузкой: в `dist/web-shell/index.html` ссылки должны содержать `?v=`.
 
 > ⚠️ **Ограничение.** Схема опирается на ревалидацию `index.html`. Сейчас HTML отдаётся
 > без `Cache-Control`, поэтому новый `?v=` доезжает до клиентов. Если на сервере появится
