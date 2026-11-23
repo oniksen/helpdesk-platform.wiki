@@ -1,11 +1,11 @@
 # Helpdesk Platform
 
-Kotlin Multiplatform (KMP) проект — Web-приложение (JS) на Compose Multiplatform, дополнительно есть JVM-таргет для превью и тестов.
+Kotlin Multiplatform (KMP) проект с двумя целевыми платформами: Web (JS) и Desktop (JVM). Общий код фич и UI живёт в `commonMain`; UI на Compose Multiplatform.
 
 - **UI:** Compose Multiplatform
 - **DI:** Koin
 - **Навигация:** Navigation3
-- **Целевая платформа:** Web (JS); JVM-таргет — превью и тесты
+- **Целевые платформы:** Web (JS) и Desktop (JVM); общий код в `commonMain`
 
 ## Быстрый старт
 
